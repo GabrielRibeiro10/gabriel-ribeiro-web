@@ -416,6 +416,7 @@ document.querySelectorAll('.about-kicker').forEach((k) => {
 // No modo leve fica a rolagem nativa (e ela é desligada se o modo leve ligar no meio do uso).
 if (window.Lenis && !reduceMotion && !leve() && matchMedia('(hover: hover) and (pointer: fine)').matches) {
   const lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1, smoothWheel: true, anchors: true, autoRaf: !window.gsap });
+  window.grLenis = lenis;   // quem rola a página por código (ex.: FAQ) usa ele, senão o Lenis desfaz
   const raf = (t) => lenis.raf(t * 1000);
   if (window.gsap) {
     if (ScrollTrigger) lenis.on('scroll', ScrollTrigger.update);
@@ -432,7 +433,7 @@ if (window.Lenis && !reduceMotion && !leve() && matchMedia('(hover: hover) and (
   addEventListener('pointerdown', onBar, { passive: true });
   addEventListener('mousedown', onBar, { passive: true });
   addEventListener('keydown', (e) => { if (/^(Arrow|Page|Home|End| )/.test(e.key)) cancel(); });
-  document.addEventListener('gr:leve', () => { if (window.gsap) gsap.ticker.remove(raf); lenis.destroy(); }, { once: true });
+  document.addEventListener('gr:leve', () => { if (window.gsap) gsap.ticker.remove(raf); lenis.destroy(); window.grLenis = null; }, { once: true });
 }
 
 // Para todos: as animações de enfeite (fundos que se mexem, brilhos, letreiro, a marca GR) param quando a
@@ -771,10 +772,23 @@ if (animate) {
     item.querySelector('button').setAttribute('aria-expanded', open);
     item.querySelector('.faq-a').inert = !open;
   };
+  // Abrir uma pergunta com outra aberta ACIMA dela: a de cima fechava animando junto e a tocada subia ~150 px
+  // enquanto abria (fugia do dedo e a lista "tremia"). Agora a de cima fecha na hora, sem animação, e a página
+  // rola a mesma distância no mesmo quadro: a pergunta tocada fica parada onde o dedo está e só ela anima.
   items.forEach((item) => {
     set(item, false);
-    item.querySelector('button').addEventListener('click', () => {
+    const btn = item.querySelector('button');
+    btn.addEventListener('click', () => {
       const open = !item.classList.contains('is-open');
+      const above = open && items.slice(0, items.indexOf(item)).find((o) => o.classList.contains('is-open'));
+      if (above) {
+        const y0 = btn.getBoundingClientRect().top;
+        above.classList.add('faq-now');
+        set(above, false);
+        const dy = btn.getBoundingClientRect().top - y0;
+        if (dy) { if (window.grLenis) window.grLenis.scrollTo(scrollY + dy, { immediate: true, force: true }); else window.scrollBy(0, dy); }
+        requestAnimationFrame(() => requestAnimationFrame(() => above.classList.remove('faq-now')));
+      }
       items.forEach((o) => set(o, o === item && open));
     });
   });

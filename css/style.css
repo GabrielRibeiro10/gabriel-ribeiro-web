@@ -1307,6 +1307,10 @@ html.leve .faq-wave { animation: none; }
 }
 .faq-a p strong { font-weight: 600; color: var(--ink); }
 .faq-item.is-open .faq-a { grid-template-rows: 1fr; }
+/* fechar na hora (a aberta acima da tocada: js/main.js) */
+.faq-item.faq-now, .faq-item.faq-now *, .faq-item.faq-now::before, .faq-item.faq-now *::before, .faq-item.faq-now *::after { transition: none !important; }
+/* sem a "ancoragem de rolagem" do Chrome (o Safari não tem): quem segura a posição é o js, igual nos dois */
+.faq { overflow-anchor: none; }
 .faq-item.is-open .faq-a p { opacity: 1; transform: none; transition-delay: .12s; }
 
 /* faixa de texto gigante em contorno, correndo devagar */
