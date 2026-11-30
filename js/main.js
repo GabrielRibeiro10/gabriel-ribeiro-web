@@ -767,30 +767,83 @@ if (animate) {
 {
   const faq = document.querySelector('.faq');
   const items = faq ? [...faq.querySelectorAll('.faq-item')] : [];
-  const set = (item, open) => {
+  // Abrir/fechar SEM animar o layout (técnica FLIP). Animar a altura da resposta mexia o layout a cada quadro: tudo
+  // abaixo (outras perguntas, letreiro, chamada final) descia um pouco por quadro e o navegador repintava a página
+  // inteira em todos eles; no iPhone isso virava quadros pulados ("tremia"). Agora a resposta abre de uma vez no
+  // layout, e o que está abaixo começa na posição antiga e desliza até a nova só com `translate` (a placa de vídeo
+  // move, sem repintar); um recorte (clip-path) revela a resposta no mesmo ritmo. Fechar faz o inverso e só então
+  // recolhe a resposta. Outra aberta ACIMA da tocada fecha na hora e a página rola a mesma distância no mesmo quadro:
+  // a pergunta tocada fica parada debaixo do dedo.
+  const DUR = 650, EASE = 'cubic-bezier(.2, .7, .2, 1)';
+  const set = (item, open) => {   // estado na hora, sem animação
     item.classList.toggle('is-open', open);
     item.querySelector('button').setAttribute('aria-expanded', open);
-    item.querySelector('.faq-a').inert = !open;
+    const a = item.querySelector('.faq-a');
+    a.inert = !open; a.style.height = open ? 'auto' : '';
   };
-  // Abrir uma pergunta com outra aberta ACIMA dela: a de cima fechava animando junto e a tocada subia ~150 px
-  // enquanto abria (fugia do dedo e a lista "tremia"). Agora a de cima fecha na hora, sem animação, e a página
-  // rola a mesma distância no mesmo quadro: a pergunta tocada fica parada onde o dedo está e só ela anima.
+  // tudo o que vem depois do item na página (irmãos seguintes em cada nível acima dele), menos fixos/presos/ocultos
+  const after = (el) => {
+    const out = [];
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      for (let s = n.nextElementSibling; s; s = s.nextElementSibling) {
+        const cs = getComputedStyle(s);
+        if (cs.display !== 'none' && cs.position !== 'fixed' && cs.position !== 'sticky') out.push(s);
+      }
+    }
+    return out;
+  };
+  let finish = null;   // termina na hora a animação que estiver rodando (toque no meio de outra)
+  const play = (moving, item, clipFrom, clipTo, done) => {
+    const els = moving.filter((m) => m.dy);
+    els.forEach((m) => { m.el.style.transition = 'none'; m.el.style.translate = `0 ${m.from}px`; });
+    item.style.clipPath = `inset(-2px -40px ${clipFrom}px -40px)`;
+    void item.offsetHeight;
+    const tr = `${DUR}ms ${EASE}`;
+    els.forEach((m) => { m.el.style.transition = `translate ${tr}`; m.el.style.translate = `0 ${m.to}px`; });
+    item.style.transition = `clip-path ${tr}`; item.style.clipPath = `inset(-2px -40px ${clipTo}px -40px)`;
+    let t = 0;
+    finish = () => {
+      clearTimeout(t); finish = null;
+      els.forEach((m) => { m.el.style.transition = 'none'; m.el.style.translate = ''; });
+      item.style.transition = ''; item.style.clipPath = '';
+      if (done) done();
+      void item.offsetHeight;
+      els.forEach((m) => { m.el.style.transition = ''; });
+    };
+    t = setTimeout(finish, DUR + 30);
+  };
+  const toggle = (item) => {
+    if (finish) finish();
+    const open = !item.classList.contains('is-open');
+    const btn = item.querySelector('button'), idx = items.indexOf(item);
+    const other = items.find((o) => o !== item && o.classList.contains('is-open'));
+    if (reduceMotion) { if (other) set(other, false); set(item, open); return; }
+    if (!open) {   // fechar: o recorte sobe e o que está abaixo sobe junto; no fim a resposta recolhe
+      const a = item.querySelector('.faq-a'), h = a.offsetHeight;
+      const list = after(item), before = list.map((el) => el.getBoundingClientRect().top);
+      a.style.height = '0px';   // mede onde cada um vai parar e volta (o recolher de verdade é no fim)
+      const moving = list.map((el, i) => { const d = el.getBoundingClientRect().top - before[i]; return { el, from: 0, to: d, dy: d }; });
+      a.style.height = 'auto';
+      item.classList.remove('is-open'); btn.setAttribute('aria-expanded', false); item.querySelector('.faq-a').inert = true;
+      play(moving, item, -60, h, () => set(item, false));
+      return;
+    }
+    if (other && items.indexOf(other) < idx) {   // a aberta de cima fecha na hora; a tocada fica parada
+      const y0 = btn.getBoundingClientRect().top;
+      set(other, false);
+      const dy = btn.getBoundingClientRect().top - y0;
+      if (dy) { if (window.grLenis) window.grLenis.scrollTo(scrollY + dy, { immediate: true, force: true }); else window.scrollBy(0, dy); }
+    }
+    const list = after(item), before = list.map((el) => el.getBoundingClientRect().top);
+    if (other && items.indexOf(other) > idx) set(other, false);
+    set(item, true);
+    const h = item.querySelector('.faq-a').offsetHeight;
+    const moving = list.map((el, i) => { const d = before[i] - el.getBoundingClientRect().top; return { el, from: d, to: 0, dy: d }; });
+    play(moving, item, h, -60);
+  };
   items.forEach((item) => {
     set(item, false);
-    const btn = item.querySelector('button');
-    btn.addEventListener('click', () => {
-      const open = !item.classList.contains('is-open');
-      const above = open && items.slice(0, items.indexOf(item)).find((o) => o.classList.contains('is-open'));
-      if (above) {
-        const y0 = btn.getBoundingClientRect().top;
-        above.classList.add('faq-now');
-        set(above, false);
-        const dy = btn.getBoundingClientRect().top - y0;
-        if (dy) { if (window.grLenis) window.grLenis.scrollTo(scrollY + dy, { immediate: true, force: true }); else window.scrollBy(0, dy); }
-        requestAnimationFrame(() => requestAnimationFrame(() => above.classList.remove('faq-now')));
-      }
-      items.forEach((o) => set(o, o === item && open));
-    });
+    item.querySelector('button').addEventListener('click', () => toggle(item));
   });
   // a onda do fundo só balança com a seção à vista (e fica parada para quem prefere menos movimento)
   const wave = faq && faq.querySelector('.faq-wave');
@@ -869,7 +922,13 @@ if (animate) {
       if (ux < 0 || w < 18) { put(crest, 'display', 'none'); return; }
       put(crest, 'display', ''); put(crest, 'left', left.toFixed(1) + 'px'); put(crest, 'width', w.toFixed(1) + 'px');
     };
-    const settle = () => { put(bg, 'height', (faq.offsetHeight + 400) + 'px'); marks(); edge(); crestFit(); };
+    // celular: a onda só aparece no topo (some num degradê em --wy + 74 px, antes da primeira pergunta). O fundo fica só
+    // desse tamanho, numa camada própria (css): antes ele ia até o fim do FAQ, por baixo de todas as perguntas, e a cada
+    // quadro em que uma resposta crescia o navegador redesenhava a onda com a máscara junto (abrir "tremia" no iPhone)
+    const settle = () => {
+      put(bg, 'height', (phone.matches ? Math.round(side.offsetTop + side.offsetHeight + 100) : faq.offsetHeight + 400) + 'px');
+      marks(); edge(); crestFit();
+    };
     let t = 0;
     const fit = () => { clearTimeout(t); t = setTimeout(settle, 150); };
     settle();
@@ -895,6 +954,7 @@ if (animate) {
         e.target.classList.add('is-in');
         io.unobserve(e.target);
         if (--left === 0) setTimeout(() => {   // troca o fio desenhado pela borda sem transição (não pisca)
+          if (finish) finish();   // uma resposta abrindo agora termina antes (as duas mexem no transition dos itens)
           items.forEach((el) => { el.style.transition = 'none'; });
           grid.classList.remove('faq-live');
           parts.forEach((el) => { el.classList.remove('is-in'); el.style.removeProperty('--d'); });
