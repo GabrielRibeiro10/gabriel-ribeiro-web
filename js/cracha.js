@@ -59,10 +59,10 @@ function goTitle() {
   const lines = [...title.querySelectorAll('.at-line')];
   // no celular o título vem de fora da tela (34% da largura de um celular era pouco: ele mal saía do lugar)
   const D = mob() ? 1600 : 1350, LAG = 110, X = (mob() ? -1.05 : -0.34) * innerWidth;
-  // desfoque de movimento: não no modo leve nem no iPhone/iPad (no Safari, refazer o desfoque de um texto grande a
-  // cada quadro junto com o crachá 3D engasgava a entrada; a inclinação continua)
-  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const soft = !document.documentElement.classList.contains('leve') && !ios;
+  // desfoque de movimento: em todo aparelho, menos no modo leve. Antes ficava fora do iPhone/iPad porque o Safari
+  // refazia o desfoque do texto grande a cada quadro; agora a linha tem will-change: filter (CSS do .ab-slide), o
+  // Safari aplica o desfoque na placa de vídeo, e o valor anda em degraus de 0,25px (menos trocas por quadro)
+  const soft = !document.documentElement.classList.contains('leve');
   let t = 0, last = performance.now();
   const f = (now) => {
     t += Math.min(now - last, 34); last = now;
@@ -75,7 +75,7 @@ function goTitle() {
       ln.__x = p < 1 ? X * (1 - e) : 0;   // deslocamento atual da linha: a fita do modo sem 3D anda junto sem medir nada
       ln.style.transform = p < 1 ? `translate3d(${(X * (1 - e)).toFixed(1)}px, 0, 0) skewX(${(-v * 1.6).toFixed(2)}deg)` : 'none';
       ln.style.opacity = p < 1 ? Math.min(1, p * 3.2).toFixed(3) : '1';
-      if (soft) ln.style.filter = p < 1 && v > 0.15 ? `blur(${Math.min(4, v * 1.8).toFixed(2)}px)` : '';
+      if (soft) ln.style.filter = p < 1 && v > 0.15 ? `blur(${(Math.round(Math.min(4, v * 1.8) * 4) / 4).toFixed(2)}px)` : '';
     });
     if (busy) requestAnimationFrame(f);
     else {

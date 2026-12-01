@@ -1947,7 +1947,7 @@ html.leve .intro .btn-work, html.leve .intro .bw-ring i, html.leve .intro .btn-w
    Uma linha por <span class="at-line">; js/cracha.js põe .ab-slide (só com animação) e move cada linha quadro a quadro
    até o lugar (a de baixo leva o crachá). */
 .about-title .at-line { display: block; transform-origin: 0 100%; }
-.about-title.ab-slide .at-line { transform: translate3d(-34vw, 0, 0); opacity: 0; will-change: transform, opacity; }
+.about-title.ab-slide .at-line { transform: translate3d(-34vw, 0, 0); opacity: 0; will-change: transform, opacity, filter; }   /* filter: desfoque de movimento na placa de vídeo (iPhone incluso) */
 @media (max-width: 860px) { .about-title.ab-slide .at-line { transform: translate3d(-105vw, 0, 0); } }
 
 /* card da citação: faixa de luz e brilho quente que andam com a rolagem (js/main.js, GSAP ScrollTrigger) */
