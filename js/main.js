@@ -241,13 +241,13 @@ if (animate) {
   // PageSpeed conta o LCP cedo. Quando a cortina abre, ela só dá uma subidinha curta (sem sair da tela).
   // posição final da foto: 6% mais baixa (o dono preferiu assim; é também onde a rolagem a devolve ao subir).
   // Antes ela parava em 0 e, depois de descer e subir a página, voltava para 6: parecia encolher do nada.
-  gsap.set(person, { yPercent: 12 });   // ainda coberta pela cortina: ninguém vê esse ajuste
+  gsap.set(person, { yPercent: 26 });   // ainda coberta pela cortina: ninguém vê esse ajuste (começa bem mais baixo: o dono pediu)
   if (art.length) gsap.set(art, { autoAlpha: 0, scale: 0.94, transformOrigin: '50% 45%' });
   photoReady().then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
     // a subidinha acontece junto com a abertura do fundo (D); a linha do tempo roda acelerada (timeScale), esta não
     const wait = Math.max(0, (D + 0.4 - tl.time()) / tl.timeScale());
-    gsap.fromTo(person, { yPercent: 12 },
-      { yPercent: 6, duration: 1.4, ease: 'expo.out', delay: wait, immediateRender: false });
+    gsap.fromTo(person, { yPercent: 26 },
+      { yPercent: 6, duration: 1.9, ease: 'expo.out', delay: wait, immediateRender: false });   // caminho maior: um pouco mais longa para continuar suave
     // o desenho amarelo aparece atrás quando a foto está chegando
     if (art.length) gsap.to(art, { autoAlpha: 1, scale: 1, duration: 1.3, ease: 'expo.out', delay: wait + 0.4 });
   })));
