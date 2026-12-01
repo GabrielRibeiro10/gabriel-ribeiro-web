@@ -376,6 +376,7 @@ async function start() {
   const D = Math.hypot(W / 2, H);
   let cw = 0, ch = 0, L = 200, drag = null, shown = false, X0 = 0, vw = 0, Y0 = 0, rh = 0;   // X0/vw e Y0/rh: faixa da seção que o canvas desenha
 
+  let lastSize = '';           // tamanho atual do canvas (layout() só redimensiona se mudar)
   const P = { x: 0, y: 0 };   // centro do traço do "g", onde o gancho gira
   function pin() {
     const { r } = anchor(), ar = about.getBoundingClientRect();
@@ -420,8 +421,12 @@ async function start() {
     // e na altura começa pouco acima do gancho (folga para levantar o cartão arrastando): a seção tem os Projetos
     // em cima, e sem isso o canvas teria mais de mil pixels transparentes desenhados a cada quadro
     Y0 = Math.max(0, Math.round(P.y - L - 80)); rh = ch - Y0;
-    renderer.setPixelRatio(Math.max(1, Math.min(PR, Math.sqrt(3e6 / (vw * rh)))));
-    renderer.setSize(vw, rh); canvas.style.left = X0 + 'px'; canvas.style.top = Y0 + 'px';
+    // só redimensiona se o tamanho mudou de verdade: o setSize/setPixelRatio do three.js reatribui canvas.width
+    // sempre, e isso APAGA o desenho. No iPhone a barra de endereço some/volta na rolagem (evento resize a cada
+    // vez): o canvas era apagado no mesmo quadro em que já tinha sido desenhado e o crachá piscava
+    const pr = Math.max(1, Math.min(PR, Math.sqrt(3e6 / (vw * rh)))), sz = `${vw}x${rh}@${pr}`;
+    if (sz !== lastSize) { lastSize = sz; renderer.setPixelRatio(pr); renderer.setSize(vw, rh); }
+    canvas.style.left = X0 + 'px'; canvas.style.top = Y0 + 'px';
     camera.aspect = cw / ch;
     camera.setViewOffset(cw, ch, X0, Y0, vw, rh);
     camera.position.z = ch / 2 / Math.tan(THREE.MathUtils.degToRad(15));   // 1 unidade = 1px no plano z = 0
@@ -591,7 +596,9 @@ async function start() {
   if (reduce) show();
   else whenTitleIn(() => { pin(); hang(0.5); show(); });   // aparece junto com o título, que o arrasta para a direita
   new IntersectionObserver((e) => { visible = e[0].isIntersecting; kick(); }).observe(canvas);   // só o pedaço do crachá, não a seção inteira
-  const relayout = () => { layout(); if (!running) draw(); kick(); };
+  // desenha já, mesmo com o laço rodando: se o canvas mudou de tamanho ele está em branco, e esperar o próximo
+  // quadro deixava a tela mostrar um quadro vazio (o crachá piscava no fim da entrada do título)
+  const relayout = () => { layout(); draw(); kick(); };
   onShift(relayout);
   whenTitleDone(relayout);   // depois da entrada do título (antes era 1,8 s fixo; em aparelho lento a entrada demora mais)
 
