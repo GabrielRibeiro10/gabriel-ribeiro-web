@@ -141,9 +141,9 @@ if (animate) {
   // transform: termina exatamente onde já fica). A imagem da logo não muda: só opacidade, escala, foco e luz.
   // Modo leve: sem desfoque e sem a máscara que abre (repintam a cada quadro); o fundo só se apaga crescendo.
   const logo = $('.logo'), open = $('.gr-open'), layers = $$('.gr-open__l');
-  // celular/tablet (toque) também abre na versão barata: sem desfoque animado na logo e sem a máscara que abre o
-  // fundo. Os dois repintam a tela inteira a cada quadro; no iPhone (tela 3x) a abertura "lagava" mesmo no 11 Pro Max
-  const lite = leve() || cheap();
+  // celular/tablet abrem igual ao PC (o dono pediu): logo com brilho desfocado que fica nítida e o fundo laranja que
+  // se abre do centro. Só o modo leve (aparelho fraco) fica com a versão barata, sem desfoque e sem a máscara
+  const lite = leve();
   const D = 2.85;   // quando o resto da hero começa: junto com a abertura do fundo (a marca pousa em ~4,4 s)
   const hr = hero.getBoundingClientRect(), lr = logo.getBoundingClientRect();
   const S = Math.min(isMobile ? 2.6 : 3.1, (hr.width * (isMobile ? 0.8 : 0.42)) / lr.width);
