@@ -838,12 +838,19 @@ a { color: inherit; text-decoration: none; }
 
 /* entrada da seção */
 @media (prefers-reduced-motion: no-preference) {
-  .ni-live :is(.nc-title, .nc-intro) { opacity: 0; transform: translateY(34px); }
+  /* título e texto entram pela "parede" do seu lado (a borda da tela) e deslizam até o lugar, sem esmaecer nem
+     recortar: o título sai da borda esquerda rumo à direita, o texto sai da borda direita rumo à esquerda. A seção
+     corta o que passa da tela (overflow-x: clip) para não abrir rolagem lateral. Só transform: barato em qualquer
+     aparelho. */
+  .ni-live { overflow-x: clip; }
+  .ni-live .nc-title { transform: translateX(-100vw); }
+  .ni-live .nc-intro { transform: translateX(100vw); }
+  .ni-live.is-in :is(.nc-title, .nc-intro) { transform: none; transition: transform 1.3s cubic-bezier(.22, 1, .36, 1); }
+  .ni-live.is-in .nc-intro { transition-delay: .1s; }
   .ni-live .nc-card { opacity: 0; transform: translateY(50px); }
   .ni-live .nc-shot { clip-path: inset(100% 0 0 0 round 14px); }
   .ni-live .nc-foot { opacity: 0; }
-  .ni-live.is-in :is(.nc-title, .nc-intro, .nc-card, .nc-foot) { opacity: 1; transform: none; transition: opacity .9s ease, transform 1.1s cubic-bezier(.16, 1, .3, 1); }
-  .ni-live.is-in .nc-intro { transition-delay: .1s; }
+  .ni-live.is-in :is(.nc-card, .nc-foot) { opacity: 1; transform: none; transition: opacity .9s ease, transform 1.1s cubic-bezier(.16, 1, .3, 1); }
   .ni-live.is-in .nc-card { transition-delay: calc(.15s + var(--i) * 70ms); }
   .ni-live.is-in .nc-shot { clip-path: inset(0 0 0 0 round 14px); transition: clip-path 1.2s cubic-bezier(.7, 0, .2, 1) calc(.3s + var(--i) * 70ms); }
   .ni-live.is-in .nc-foot { transition-delay: .9s; }

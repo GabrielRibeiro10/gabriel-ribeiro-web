@@ -1005,8 +1005,8 @@ if (animate) {
       io.disconnect();
       ni.classList.add('is-in');
       setTimeout(() => ni.classList.remove('ni-live', 'is-in'), 2600);
-    }, { threshold: 0.12 });
-    io.observe(ni);
+    }, { threshold: 0.35 });
+    io.observe(ni.querySelector('.nc-top') || ni);   // dispara quando o título está à vista (a entrada lateral precisa ser vista)
   }
 }
 
