@@ -275,8 +275,11 @@ if (animate) {
         ? { trigger: card, start: 'top 125%', end: 'bottom 15%' }   // começa um pouco antes de ele entrar na tela
         : { trigger: hero, start: 'top top', end: 'bottom top' };
       const st = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { ...range, scrub: 0.8, invalidateOnRefresh: true } });
-      st.fromTo(card, { yPercent: isMobile ? 16 : 0 }, { yPercent: isMobile ? -16 : -42 }, 0)
-        .fromTo(shine, { xPercent: -70 }, { xPercent: 135 }, 0);  // a luz já aparece na borda esquerda no começo
+      st.fromTo(card, { yPercent: isMobile ? 16 : 0 }, { yPercent: isMobile ? -16 : -42, duration: 1 }, 0);
+      // a luz já aparece na borda esquerda no começo. Celular: o trecho começa com o card ainda abaixo da tela, então
+      // o reflexo só atravessa depois que ele entrou (de 25% a 75% do trecho, com o card à vista)
+      if (isMobile) st.fromTo(shine, { xPercent: -70 }, { xPercent: 135, duration: 0.5 }, 0.25);
+      else st.fromTo(shine, { xPercent: -70 }, { xPercent: 135, duration: 1 }, 0);
       // brilho quente: muda o degradê (repinta o card inteiro a cada quadro). Só no PC bom; no toque e no PC médio
       // fica parado (e para se o degrau do meio ligar no meio do uso)
       if (!cheap()) {
@@ -334,21 +337,34 @@ if (animate) {
     textIn(t, smallWords, $('.pitch-small'), 0.8, 0.03, at + 0.4);
     // card da citação: levanta em 3D (dobrado para trás, de baixo), a foto salta, nome e cargo deslizam, as
     // palavras sobem; depois a rolagem move o card e a luz dele, e no PC ele inclina seguindo o mouse
-    t.fromTo(card, { y: 70, rotationX: -24, scale: 0.94, autoAlpha: 0, transformPerspective: 900, transformOrigin: '50% 100%' },
-      { y: 0, rotationX: 0, scale: 1, autoAlpha: 1, duration: 1.4, ease: 'expo.out', clearProps: 'opacity,visibility' }, at + 0.3)
-    .from($('.quote-head img'), { scale: 0.3, rotation: -14, autoAlpha: 0, duration: 0.9, ease: 'back.out(2.2)', clearProps: 'transform,opacity,visibility' }, at + 0.55)
-    .from($$('.quote-head strong, .quote-head span'), { x: -18, autoAlpha: 0, duration: 0.8, stagger: 0.08, clearProps: 'transform,opacity,visibility' }, at + 0.62);
-    textIn(t, quoteWords, $('.quote-card blockquote'), 0.9, 0.03, at + 0.7);
-    t.call(cardAlive, null, at + 1.75);   // inclinação com o mouse depois do fim da entrada
+    cardIn(t, at + 0.3, 1);
     return t;
   };
+  // entrada do card; k encurta os tempos. No celular ele tem gatilho próprio e entra mais rápido (k = .55): antes vinha
+  // junto com o painel inteiro e levava ~1,6 s, e quem rolava chegava nele ainda aparecendo
+  function cardIn(t, at, k) {
+    t.fromTo(card, { y: 70, rotationX: -24, scale: 0.94, autoAlpha: 0, transformPerspective: 900, transformOrigin: '50% 100%' },
+      { y: 0, rotationX: 0, scale: 1, autoAlpha: 1, duration: 1.4 * k, ease: 'expo.out', clearProps: 'opacity,visibility' }, at)
+    .from($('.quote-head img'), { scale: 0.3, rotation: -14, autoAlpha: 0, duration: 0.9 * k, ease: 'back.out(2.2)', clearProps: 'transform,opacity,visibility' }, at + 0.25 * k)
+    .from($$('.quote-head strong, .quote-head span'), { x: -18, autoAlpha: 0, duration: 0.8 * k, stagger: 0.08 * k, clearProps: 'transform,opacity,visibility' }, at + 0.32 * k);
+    textIn(t, quoteWords, $('.quote-card blockquote'), 0.9 * k, 0.03 * k, at + 0.4 * k);
+    t.call(cardAlive, null, at + 1.45 * k);   // inclinação com o mouse depois do fim da entrada
+  }
   if (!isMobile) {
     panelIn(tl, D + 0.7);
   } else {
-    panelIn(gsap.timeline({
+    const pt = gsap.timeline({
       defaults: { ease: 'expo.out' },
       scrollTrigger: ScrollTrigger ? { trigger: $('.panel'), start: 'top 85%', once: true } : undefined,
-    }), 0);
+    });
+    pt.from($('.badge'), { scale: 0.6, autoAlpha: 0, duration: 0.8, ease: 'back.out(2)', clearProps: 'transform,opacity,visibility' }, 0);
+    textIn(pt, pitchWords, $('.pitch-text'), 1, 0.025, 0.05);
+    textIn(pt, smallWords, $('.pitch-small'), 0.8, 0.03, 0.4);
+    // card: gatilho próprio, quando o topo dele passa de 92% da tela
+    cardIn(gsap.timeline({
+      defaults: { ease: 'expo.out' },
+      scrollTrigger: ScrollTrigger ? { trigger: card, start: 'top 92%', once: true } : undefined,
+    }), 0, 0.55);
   }
 } else if (!reduceMotion) {
   // sem GSAP: os números contam quando aparecem na tela
