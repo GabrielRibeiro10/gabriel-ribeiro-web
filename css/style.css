@@ -1193,10 +1193,13 @@ html, body { overflow-x: clip; }
 }
 /* celular: o laranja some num degradê suave logo depois da coluna da esquerda, e o degradê termina antes da
    primeira pergunta (antes ia por cima das perguntas em telas pequenas). --wy (fim da coluna) é medido no js/main.js */
+/* Sem máscara no celular: no iPhone a camada mascarada (com a onda balançando dentro) era repintada inteira ao entrar
+   na tela e piscava em branco. O mesmo degradê agora é um véu creme por cima (::after), sem máscara nenhuma. */
 @media (max-width: 860px) {
-  .faq-bg {
-    -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--wy, 100%) - 70px), rgba(0, 0, 0, .55) calc(var(--wy, 100%) + 10px), transparent calc(var(--wy, 100%) + 74px));
-    mask-image: linear-gradient(180deg, #000 calc(var(--wy, 100%) - 70px), rgba(0, 0, 0, .55) calc(var(--wy, 100%) + 10px), transparent calc(var(--wy, 100%) + 74px));
+  .faq-bg { -webkit-mask-image: none; mask-image: none; }
+  .faq-bg::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(249, 247, 245, 0) calc(var(--wy, 100%) - 70px), rgba(249, 247, 245, .45) calc(var(--wy, 100%) + 10px), #f9f7f5 calc(var(--wy, 100%) + 74px));
   }
 }
 .faq-wave { position: absolute; top: 0; left: calc(var(--cl) - 42 * var(--u)); width: calc(420 * var(--u)); height: 100%; overflow: visible; }
@@ -1233,6 +1236,7 @@ html.leve .faq-wave { animation: none; }
   }
   html.leve .faq-bg::before { animation: none; }
   .faq-bg { will-change: transform; }   /* camada própria: abrir uma resposta não redesenha a onda (altura no js) */
+  .faq-bg::before { will-change: transform; }   /* a onda balança na própria camada, sem repintar o fundo */
 }
 @media (max-width: 860px) and (prefers-reduced-motion: reduce) { .faq-bg::before { animation: none; } }   /* em telas largas o laranja passa da moldura até a borda esquerda */
 
