@@ -1368,9 +1368,9 @@ html.leve .faq-wave { animation: none; }
   .faq-live .faq-side.is-in .fl > span { transform: none; transition: transform 1.2s cubic-bezier(.16, 1, .3, 1); }
   .faq-live .faq-side.is-in .fl + .fl > span { transition-delay: .1s; }
   .faq-live .faq-side.is-in :is(.faq-lead, .faq-wa, .faq-trust) { opacity: 1; transform: none; transition: opacity .9s ease, transform 1.1s cubic-bezier(.16, 1, .3, 1); }
-  .faq-live .faq-side.is-in .faq-lead { transition-delay: .3s; }
-  .faq-live .faq-side.is-in .faq-wa { transition-delay: .45s; }
-  .faq-live .faq-side.is-in .faq-trust { transition-delay: .6s; }
+  .faq-live .faq-side.is-in .faq-lead { transition-delay: .2s; }
+  .faq-live .faq-side.is-in .faq-wa { transition-delay: .3s; }
+  .faq-live .faq-side.is-in .faq-trust { transition-delay: .4s; }
 
   .faq-live .faq-item { border-bottom-color: transparent; }
   .faq-live .faq-item::after {

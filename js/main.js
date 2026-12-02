@@ -975,7 +975,7 @@ if (animate) {
     const parts = [side, ...items];
     let left = parts.length;
     grid.classList.add('faq-live');
-    const io = new IntersectionObserver((entries) => {
+    const enter = (entries, io) => {
       entries.filter((e) => e.isIntersecting).forEach((e, k) => {
         e.target.style.setProperty('--d', (k * 0.08).toFixed(2) + 's');
         e.target.classList.add('is-in');
@@ -988,8 +988,12 @@ if (animate) {
           requestAnimationFrame(() => requestAnimationFrame(() => items.forEach((el) => { el.style.transition = ''; })));
         }, 2600);
       });
-    }, { threshold: 0.2, rootMargin: '0px 0px -6% 0px' });
-    parts.forEach((el) => io.observe(el));
+    };
+    new IntersectionObserver(enter, { threshold: 0.2, rootMargin: '0px 0px -6% 0px' }).observe(side);
+    // perguntas: começam a entrar um pouco ANTES de chegar na tela. Antes só entravam com 20% à vista, e no celular a
+    // área creme delas subia vazia por baixo do laranja (parecia uma aba branca subindo do nada)
+    const ioItems = new IntersectionObserver(enter, { threshold: 0, rootMargin: '0px 0px 12% 0px' });
+    items.forEach((el) => ioItems.observe(el));
   }
 }
 
