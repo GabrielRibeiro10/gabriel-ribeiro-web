@@ -1393,7 +1393,7 @@ html.leve .faq-wave { animation: none; }
 }
 
 /* ---------- Bônus: item 06 de "O que eu entrego" ----------
-   Visual do design aprovado, no layout da lista e no mesmo fundo claro dos outros itens: o número 06 na coluna dos números, o selo "Bônus" (pílula escura sóbria) e o título
+   Visual do design aprovado, no layout da lista e no mesmo fundo claro dos outros itens: o número 06 na coluna dos números, o selo "Bônus" laranja preso por um alfinete e o título
    na coluna dos títulos, e os dois bônus (ícone em círculo branco, título e texto) alinhados às colunas de
    título e descrição dos itens de cima (subgrid). Encosta na Stack embaixo. A linha pequena na chamada final
    também fala dos bônus. */
@@ -1424,21 +1424,26 @@ html.leve .faq-wave { animation: none; }
 .about-areas .bonus-list p { max-width: 50ch; }
 .bonus-list p strong { display: block; margin-bottom: 6px; font-size: clamp(16px, 1.3vw, 20px); font-weight: 500; line-height: 1.3; letter-spacing: -.01em; color: var(--ink); }
 
-/* selo "Bônus": pílula escura sóbria com um ponto laranja (o alfinete 3D foi reprovado pelo dono como amador,
-   2026-12-01). Entrada só em CSS quando o fio chega no item (js/main.js põe .is-on): sobe 6px e aparece, e o anel
-   do ponto abre uma vez. Sem fio vivo (modo leve, "menos movimento", sem JS) fica parado, já visível. */
-.bonus-badge {
-  display: inline-flex; align-items: center; gap: 8px; flex: none;
-  padding: 8px 12px 8px 11px; border-radius: 999px; background: var(--ink); color: #fff;
-  font-size: 11px; font-weight: 600; letter-spacing: .16em; line-height: 1; text-transform: uppercase;
-  box-shadow: 0 1px 2px rgba(17, 17, 17, .18), 0 4px 10px -6px rgba(17, 17, 17, .45);
+/* selo "Bônus" preso pelo alfinete 3D. Este é o estado final, parado (sem JS ou com "menos movimento"); o
+   js/alfinete.js anima por cima: queda com perspectiva e a sombra vindo de longe, a agulha entrando no selo,
+   o impacto e o balanço amortecido em volta do alfinete. O alfinete fica preso na margem de cima do selo, no
+   centro (10% da altura, acima das letras), e o selo gira em volta desse ponto. As camadas são desenhadas em
+   48×60 px e o ponto de contato da agulha fica em 24×46,8 px (img/alfinete-*.webp, renderizados em three.js
+   com a mesma câmera). */
+.bonus-badge { position: relative; display: inline-block; flex: none; margin-top: 6px; }
+.bonus-tag {
+  display: block; padding: 9px 16px 8px; border-radius: 999px;
+  background: linear-gradient(180deg, #ff9d45, var(--orange) 70%, #e85f14); color: #fff;
+  font-size: 12px; font-weight: 700; letter-spacing: .14em; line-height: 1; text-transform: uppercase;
+  /* plástico fino: brilho na borda de cima, borda de baixo mais escura, sombra de contato + sombra difusa */
+  box-shadow: inset 0 1px 0 rgba(255, 235, 215, .55), inset 0 -1px 0 rgba(140, 45, 5, .35),
+    0 1px 1.5px rgba(122, 42, 10, .3), 0 7px 16px -7px rgba(122, 42, 10, .55);
+  transform: rotate(-4deg); transform-origin: 50% 10%;
 }
-.bonus-badge i { position: relative; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
-.bonus-badge i::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--orange); opacity: 0; }
-.about-areas ol.is-live > li.bonus .bonus-badge { transition: transform .6s cubic-bezier(.2, .7, .2, 1), opacity .6s ease; }
-.about-areas ol.is-live > li.bonus:not(.is-on) .bonus-badge { opacity: 0; transform: translateY(6px); }
-.about-areas ol.is-live > li.bonus.is-on .bonus-badge i::after { animation: bonus-ping 1s .3s cubic-bezier(0, 0, .2, 1) both; }
-@keyframes bonus-ping { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2); opacity: 0; } }
+.bonus-pin { position: absolute; z-index: 1; left: calc(50% - 24px); top: calc(10% - 46.8px); width: 48px; height: 60px; pointer-events: none; }
+.bonus-pin img { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 24px 46.8px; }
+.pin-needle { visibility: hidden; }   /* preso: a agulha está dentro do selo */
+.bonus-badge.pin-live .bonus-tag, .bonus-badge.pin-live .bonus-pin img { will-change: transform, opacity; }
 
 @media (max-width: 860px) {
   .about-areas ol > li.bonus { padding-top: 48px; padding-bottom: 40px; row-gap: 24px; }

@@ -635,12 +635,20 @@
         <!-- 06: os bônus que vão junto com todo site, no visual do design aprovado (faixa pêssego de ponta a
              ponta, selo "Bônus", título e os dois bônus com ícone) e no layout da lista: número na coluna dos
              números, título na dos títulos e os dois bônus alinhados às colunas de título e descrição de cima.
-             Quando o fio chega, o selo sobe de leve e aparece (só CSS) -->
+             Quando o fio chega, o alfinete desce e prende o selo (js/alfinete.js) -->
         <li class="bonus" data-ab>
           <span class="n">06</span>
           <div class="bonus-head">
-            <!-- selo sóbrio: pílula escura com um ponto laranja; entrada só em CSS quando o fio chega (sem JS) -->
-            <span class="bonus-badge" aria-hidden="true"><i></i>Bônus</span>
+            <!-- selo preso por um alfinete 3D (renderizado em three.js: cabeça, agulha e sombra em camadas; o
+                 js/alfinete.js faz a queda, o impacto e o balanço). Sem JS fica parado, já preso -->
+            <span class="bonus-badge" aria-hidden="true">
+              <span class="bonus-tag">Bônus</span>
+              <span class="bonus-pin">
+                <img class="pin-shadow" src="img/alfinete-sombra.webp" alt="" width="48" height="60" loading="lazy" decoding="async">
+                <img class="pin-needle" src="img/alfinete-agulha.webp" alt="" width="48" height="60" loading="lazy" decoding="async">
+                <img class="pin-head" src="img/alfinete-cabeca.webp" alt="" width="48" height="60" loading="lazy" decoding="async">
+              </span>
+            </span>
             <h3>Todo site sai com <em>dois bônus</em></h3>
           </div>
           <ul class="bonus-list">
@@ -977,6 +985,7 @@
   </div>
 </footer>
 <script src="js/rodape.js" defer></script>
+<script src="js/alfinete.js" defer></script>
 
 </body>
 </html>

@@ -464,7 +464,7 @@ let dropFrame = null, lineGo = () => {};
 document.querySelectorAll('.about-areas ol').forEach((list) => {
   const items = [...list.children];
   // parado: fio inteiro aceso e todos os itens acesos. Vale para "menos movimento" e para o modo leve (aparelho
-  // fraco): sem o fio andando e sem a gota (o selo do Bônus fica parado, já visível)
+  // fraco): sem o fio andando, sem a gota e sem o alfinete do Bônus (js/alfinete.js só anima com o fio vivo)
   const still = () => { list.classList.remove('is-live'); list.style.setProperty('--p', 1); items.forEach((li) => li.classList.add('is-on')); };
   if (reduceMotion || leve()) still();
   else {
@@ -508,7 +508,7 @@ document.querySelectorAll('.about-areas ol').forEach((list) => {
     addEventListener('scroll', lineGo, { passive: true });
     addEventListener('resize', lineGo);
     lineGo();
-    // modo leve ligado no meio do uso: para o fio e deixa tudo aceso (o selo do Bônus fica parado)
+    // modo leve ligado no meio do uso: para o fio e deixa tudo aceso (o alfinete para junto, js/alfinete.js)
     document.addEventListener('gr:leve', () => { near = false; cancelAnimationFrame(raf); raf = 0; dropFrame = null; still(); }, { once: true });
   }
 });
