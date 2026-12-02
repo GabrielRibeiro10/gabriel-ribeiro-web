@@ -965,7 +965,9 @@ a { color: inherit; text-decoration: none; }
   transform: rotateX(-90deg);   /* fechada, deitada sobre a base */
   transition: transform .6s cubic-bezier(.55, 0, .45, 1);
 }
-.pj-slide.is-active .lp-lid { transform: rotateX(6deg); transition: transform 1.3s cubic-bezier(.3, .7, .2, 1) 1.3s; }
+/* a tampa só abre com o notebook à vista (.lid-go, js/main.js): no celular o texto vem antes e o notebook ainda estava
+   fora da tela quando ela abria. Se ele chega à vista depois do slide já ter entrado (.lid-late), abre quase na hora */
+.pj.lid-go .pj-slide.is-active .lp-lid { transform: rotateX(6deg); }   /* tempo da abertura: mais abaixo (Projetos rápidos) */
 .lp-face, .lp-back { position: absolute; inset: 0; border-radius: 3.2% 3.2% 1% 1% / 4.8% 4.8% 1.5% 1.5%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .lp-face {
   background: #0a0a0b;
@@ -1150,6 +1152,7 @@ html, body { overflow-x: clip; }
   transition: opacity .35s ease var(--d), transform .5s cubic-bezier(.22, 1, .36, 1) var(--d), translate .25s ease, box-shadow .25s ease;
 }
 .pj-slide.is-active .lp-lid { transition: transform .65s cubic-bezier(.3, .7, .2, 1) .3s; }
+.pj.lid-late .pj-slide.is-active .lp-lid { transition-delay: .1s; }
 .pj-slide:is(.is-active, .is-leaving) .lp-screen img { animation-delay: .95s; }
 /* saída: a tampa fecha enquanto o notebook já desliza para o lado, e tudo some em ~.45 s (antes ~.6 s) */
 .pj-slide { transition: opacity .22s ease .15s, transform .4s cubic-bezier(.65, 0, .35, 1) .05s, visibility 0s .45s; }

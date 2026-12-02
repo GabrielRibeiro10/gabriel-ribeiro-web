@@ -580,6 +580,7 @@ document.querySelectorAll('.about-areas ol').forEach((list) => {
       next.classList.add('is-active');
       next.inert = false;
       cur = i;
+      pj.classList.remove('lid-late');   // trocas de projeto: a tampa espera o notebook chegar (atraso normal)
       playVideo(next, old);
       count.textContent = String(i + 1).padStart(2, '0');
       dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
@@ -605,6 +606,16 @@ document.querySelectorAll('.about-areas ol').forEach((list) => {
       // texto fica em cima do notebook e quem rolava devagar via um bloco vazio até o notebook chegar)
       new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (cur < 0) show(0); } }, { rootMargin: '0px 0px -15% 0px' })
         .observe(slides[0]);
+      // a tampa abre quando o notebook está à vista (40% dele); se o slide já tinha entrado antes, abre logo
+      const lap0 = slides[0].querySelector('.laptop');
+      if (lap0) new IntersectionObserver(([e], o) => {
+        if (!e.isIntersecting) return;
+        o.disconnect();
+        if (cur >= 0) pj.classList.add('lid-late');
+        pj.classList.add('lid-go');
+        if (cur < 0) show(0);
+      }, { threshold: 0.4 }).observe(lap0);
+      else pj.classList.add('lid-go');
       new IntersectionObserver(([e]) => {
         inView = e.isIntersecting;
         pj.classList.toggle('is-paused', !inView);
@@ -614,7 +625,7 @@ document.querySelectorAll('.about-areas ol').forEach((list) => {
       // o vídeo do primeiro projeto começa a baixar quando a seção chega perto
       new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); load(vid(slides[0])); eager(); } }, { rootMargin: '1200px 0px' })
         .observe(pj);
-    } else show(0);
+    } else { pj.classList.add('lid-go'); show(0); }
 
     pj.querySelectorAll('.pj-arrow').forEach((b) => b.addEventListener('click', () => step(Number(b.dataset.dir))));
     pj.addEventListener('keydown', (e) => {
