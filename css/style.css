@@ -1196,7 +1196,12 @@ html, body { overflow-x: clip; }
 /* Sem máscara no celular: no iPhone a camada mascarada (com a onda balançando dentro) era repintada inteira ao entrar
    na tela e piscava em branco. O mesmo degradê agora é um véu creme por cima (::after), sem máscara nenhuma. */
 @media (max-width: 860px) {
-  .faq-bg { -webkit-mask-image: none; mask-image: none; }
+  /* por baixo da foto da onda, um laranja nas mesmas cores dela (e não o creme): enquanto o iPhone ainda não
+     desenhou a foto, aparecia uma faixa branca subindo de baixo da tela */
+  .faq-bg {
+    -webkit-mask-image: none; mask-image: none;
+    background: linear-gradient(180deg, #b9480f 0, #c24f13 150px, #d25d1b 300px, #db6620 450px, #dd6920 100%);
+  }
   .faq-bg::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(180deg, rgba(249, 247, 245, 0) calc(var(--wy, 100%) - 70px), rgba(249, 247, 245, .45) calc(var(--wy, 100%) + 10px), #f9f7f5 calc(var(--wy, 100%) + 74px));
