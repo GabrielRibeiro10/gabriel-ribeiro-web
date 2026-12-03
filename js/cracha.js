@@ -130,7 +130,15 @@ if (fig && title) {
   };
   let scrolling = false, st = 0;
   addEventListener('scroll', () => { scrolling = true; clearTimeout(st); st = setTimeout(() => { scrolling = false; }, 250); }, { passive: true });
-  if (document.readyState === 'complete') early(); else addEventListener('load', early, { once: true });
+  // modo leve: o crachá desenhado (lanyard) não baixa o three.js nem monta 3D, só a foto (~60 KB) e alguns <span>.
+  // Monta já ao carregar a página: esperando a seção chegar perto, ele ainda baixava e decodificava a foto com a
+  // pessoa olhando, e o crachá (e o título, que espera por ele) aparecia 0,6 a 1 s depois de chegar no Sobre mim
+  const leveBoot = () => (document.readyState === 'complete' ? boot() : addEventListener('load', boot, { once: true }));
+  if (document.documentElement.classList.contains('leve')) leveBoot();
+  else {
+    document.addEventListener('gr:leve', () => { if (!booted) leveBoot(); }, { once: true });
+    if (document.readyState === 'complete') early(); else addEventListener('load', early, { once: true });
+  }
 }
 
 // posição da letra onde o gancho prende (o título pode estar separado em palavras pelo GSAP):
