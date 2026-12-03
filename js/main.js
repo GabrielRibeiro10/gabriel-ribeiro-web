@@ -1164,7 +1164,7 @@ if (window.gsap && window.ScrollTrigger && !reduceMotion) {
   }
 }
 
-// ---------- Letreiro estático ("Sites que vendem enquanto você dorme."): as palavras sobem quando ele aparece ----------
+// ---------- Letreiro estático ("Do primeiro clique ao seu WhatsApp."): as palavras sobem quando ele aparece ----------
 if (window.gsap && window.ScrollTrigger && !reduceMotion) {
   const st = document.querySelector('.faq-statement');
   if (st) {
